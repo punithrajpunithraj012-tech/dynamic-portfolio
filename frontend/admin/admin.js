@@ -1,4 +1,4 @@
-
+﻿
 const API_BASE_URL = "https://dynamic-portfolio-api-r20v.onrender.com";
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -209,7 +209,7 @@ if (profileForm) {
                 throw new Error(result.message || "Profile update failed.");
             }
 
-            statusMessage.textContent = "✓ Profile saved successfully!";
+            statusMessage.textContent = "âœ“ Profile saved successfully!";
             statusMessage.style.color = "#d4b477";
 
         } catch (error) {
@@ -784,3 +784,4 @@ if (adminToken) {
 } else {
     showLogin();
 }
+
