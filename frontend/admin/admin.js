@@ -1,7 +1,41 @@
+
 const API_BASE_URL = "https://dynamic-portfolio-api-r20v.onrender.com";
 const API_URL = `${API_BASE_URL}/api`;
 
 let adminToken = sessionStorage.getItem("adminToken");
+
+const loginScreen = document.getElementById("admin-login-screen");
+const loginForm = document.getElementById("admin-login-form");
+const dashboard = document.querySelector(".dashboard");
+const loginStatus = document.getElementById("login-status");
+
+const profileForm = document.getElementById("profile-form");
+const skillForm = document.getElementById("skill-form");
+const projectForm = document.getElementById("project-form");
+const achievementForm = document.getElementById("achievement-form");
+
+const profileImageInput = document.getElementById("profile-image");
+const profilePreview = document.getElementById("profile-preview");
+const uploadImageButton = document.getElementById("upload-image-btn");
+const imageStatus = document.getElementById("image-status");
+
+let currentSkills = [];
+let currentProjects = [];
+let currentAchievements = [];
+
+// =================================
+// LOGIN AND DASHBOARD DISPLAY
+// =================================
+
+function showDashboard() {
+    if (loginScreen) loginScreen.style.display = "none";
+    if (dashboard) dashboard.style.display = "flex";
+}
+
+function showLogin() {
+    if (loginScreen) loginScreen.style.display = "flex";
+    if (dashboard) dashboard.style.display = "none";
+}
 
 // =================================
 // API REQUEST HELPER
@@ -21,7 +55,6 @@ async function apiFetch(url, options = {}) {
         headers
     });
 
-    // Handle expired or invalid login tokens
     if (response.status === 401 && adminToken) {
         adminToken = null;
         sessionStorage.removeItem("adminToken");
@@ -31,23 +64,61 @@ async function apiFetch(url, options = {}) {
     return response;
 }
 
-// =================================
-// ADMIN LOGIN ELEMENTS
-// =================================
-
-const loginScreen = document.getElementById("admin-login-screen");
-const loginForm = document.getElementById("admin-login-form");
-const dashboard = document.querySelector(".dashboard");
-const loginStatus = document.getElementById("login-status");
-
-function showDashboard() {
-    loginScreen.style.display = "none";
-    dashboard.style.display = "block";
+async function readResponse(response) {
+    return response.json().catch(() => ({}));
 }
 
-function showLogin() {
-    loginScreen.style.display = "flex";
-    dashboard.style.display = "none";
+// =================================
+// ADMIN LOGIN
+// =================================
+
+if (loginForm) {
+    loginForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const passwordInput = document.getElementById("admin-password");
+        const password = passwordInput?.value || "";
+
+        if (!password) {
+            loginStatus.textContent = "Please enter your password.";
+            return;
+        }
+
+        try {
+            loginStatus.textContent = "Verifying password...";
+
+            const response = await fetch(`${API_URL}/admin/login`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ password })
+            });
+
+            const result = await readResponse(response);
+
+            if (!response.ok) {
+                throw new Error(result.message || "Login failed.");
+            }
+
+            if (!result.token) {
+                throw new Error("The server did not return a login token.");
+            }
+
+            adminToken = result.token;
+            sessionStorage.setItem("adminToken", adminToken);
+
+            passwordInput.value = "";
+            loginStatus.textContent = "";
+
+            showDashboard();
+            loadAllDashboardData();
+
+        } catch (error) {
+            loginStatus.textContent =
+                error.message || "Unable to connect to the server.";
+        }
+    });
 }
 
 // =================================
@@ -58,10 +129,7 @@ const navigationLinks = document.querySelectorAll(".sidebar nav a");
 
 navigationLinks.forEach(link => {
     link.addEventListener("click", function () {
-        navigationLinks.forEach(item => {
-            item.classList.remove("active");
-        });
-
+        navigationLinks.forEach(item => item.classList.remove("active"));
         this.classList.add("active");
     });
 });
@@ -70,33 +138,30 @@ navigationLinks.forEach(link => {
 // PROFILE MANAGEMENT
 // =================================
 
-const profileForm = document.getElementById("profile-form");
-
 const statusMessage = document.createElement("p");
 statusMessage.id = "status-message";
-statusMessage.style.marginTop = "15px";
-statusMessage.style.fontSize = "14px";
 
-profileForm.appendChild(statusMessage);
+if (profileForm) {
+    profileForm.appendChild(statusMessage);
+}
 
-// Load profile
 async function loadProfile() {
+    if (!profileForm) return;
+
     try {
         const response = await apiFetch(`${API_URL}/profile`);
 
         if (!response.ok) {
-            throw new Error("Could not load profile");
+            throw new Error("Could not load profile.");
         }
 
-        const profile = await response.json();
+        const profile = await readResponse(response);
 
-        document.getElementById("name").value = profile.name || "";
-        document.getElementById("title").value = profile.title || "";
-        document.getElementById("education").value = profile.education || "";
-        document.getElementById("about").value = profile.about || "";
-        document.getElementById("email").value = profile.email || "";
-        document.getElementById("github").value = profile.github || "";
-        document.getElementById("linkedin").value = profile.linkedin || "";
+        ["name", "title", "education", "about", "email", "github", "linkedin"]
+            .forEach(id => {
+                const field = document.getElementById(id);
+                if (field) field.value = profile[id] || "";
+            });
 
         if (profile.profileImage && profilePreview) {
             profilePreview.src = `${API_BASE_URL}${profile.profileImage}`;
@@ -109,83 +174,78 @@ async function loadProfile() {
     }
 }
 
-// Save profile
-profileForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
+if (profileForm) {
+    profileForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-    const profileData = {
-        name: document.getElementById("name").value.trim(),
-        title: document.getElementById("title").value.trim(),
-        education: document.getElementById("education").value.trim(),
-        about: document.getElementById("about").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        github: document.getElementById("github").value.trim(),
-        linkedin: document.getElementById("linkedin").value.trim()
-    };
+        const profileData = {};
 
-    if (!profileData.name) {
-        statusMessage.textContent = "Please enter your name.";
-        statusMessage.style.color = "#ff7777";
-        return;
-    }
+        ["name", "title", "education", "about", "email", "github", "linkedin"]
+            .forEach(id => {
+                profileData[id] =
+                    document.getElementById(id)?.value.trim() || "";
+            });
 
-    try {
-        statusMessage.textContent = "Saving your profile...";
-
-        const response = await apiFetch(`${API_URL}/profile`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(profileData)
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Profile update failed");
+        if (!profileData.name) {
+            statusMessage.textContent = "Please enter your name.";
+            statusMessage.style.color = "#ff7777";
+            return;
         }
 
-        statusMessage.textContent = "✓ Profile saved successfully!";
-        statusMessage.style.color = "#d4b477";
+        try {
+            statusMessage.textContent = "Saving your profile...";
 
-    } catch (error) {
-        statusMessage.textContent = error.message;
-        statusMessage.style.color = "#ff7777";
-    }
-});
+            const response = await apiFetch(`${API_URL}/profile`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(profileData)
+            });
+
+            const result = await readResponse(response);
+
+            if (!response.ok) {
+                throw new Error(result.message || "Profile update failed.");
+            }
+
+            statusMessage.textContent = "✓ Profile saved successfully!";
+            statusMessage.style.color = "#d4b477";
+
+        } catch (error) {
+            statusMessage.textContent = error.message;
+            statusMessage.style.color = "#ff7777";
+        }
+    });
+}
 
 // =================================
 // SKILLS MANAGEMENT
 // =================================
 
-const skillForm = document.getElementById("skill-form");
 const skillInput = document.getElementById("skill-input");
 const skillsList = document.getElementById("skills-list");
 const skillStatus = document.getElementById("skill-status");
 
-let currentSkills = [];
-
-// Load skills
 async function loadSkills() {
+    if (!skillsList) return;
+
     try {
         const response = await apiFetch(`${API_URL}/skills`);
 
-        if (!response.ok) {
-            throw new Error("Unable to load skills");
-        }
+        if (!response.ok) throw new Error("Unable to load skills.");
 
-        currentSkills = await response.json();
+        currentSkills = await readResponse(response);
         displaySkills();
 
     } catch (error) {
-        skillStatus.textContent = error.message;
-        skillStatus.style.color = "#ff7777";
+        if (skillStatus) skillStatus.textContent = error.message;
     }
 }
 
-// Display skills
 function displaySkills() {
+    if (!skillsList) return;
+
     skillsList.innerHTML = "";
 
     currentSkills.forEach((skill, index) => {
@@ -199,10 +259,10 @@ function displaySkills() {
         editButton.textContent = "Edit";
 
         editButton.addEventListener("click", () => {
-            const updatedSkill = prompt("Edit skill:", skill);
+            const updated = prompt("Edit skill:", skill);
 
-            if (updatedSkill && updatedSkill.trim()) {
-                updateSkill(index, updatedSkill.trim());
+            if (updated && updated.trim()) {
+                updateSkill(index, updated.trim());
             }
         });
 
@@ -210,7 +270,7 @@ function displaySkills() {
         deleteButton.textContent = "Delete";
 
         deleteButton.addEventListener("click", () => {
-            if (confirm("Are you sure you want to delete this skill?")) {
+            if (confirm("Delete this skill?")) {
                 deleteSkill(index);
             }
         });
@@ -222,127 +282,111 @@ function displaySkills() {
     loadDashboardStats();
 }
 
-// Add skill
-skillForm.addEventListener("submit", async event => {
-    event.preventDefault();
+if (skillForm) {
+    skillForm.addEventListener("submit", async event => {
+        event.preventDefault();
 
-    const skill = skillInput.value.trim();
+        const skill = skillInput?.value.trim();
+        if (!skill) return;
 
-    if (!skill) return;
+        try {
+            const response = await apiFetch(`${API_URL}/skills`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ skill })
+            });
 
-    try {
-        const response = await apiFetch(`${API_URL}/skills`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ skill })
-        });
+            const result = await readResponse(response);
 
-        const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to add skill.");
+            }
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to add skill");
+            currentSkills = result.skills;
+            displaySkills();
+            skillForm.reset();
+
+            if (skillStatus) {
+                skillStatus.textContent = "Skill added successfully!";
+                skillStatus.style.color = "#d4b477";
+            }
+
+        } catch (error) {
+            if (skillStatus) skillStatus.textContent = error.message;
         }
+    });
+}
 
-        currentSkills = result.skills;
-        displaySkills();
-
-        skillInput.value = "";
-        skillStatus.textContent = "Skill added successfully!";
-        skillStatus.style.color = "#d4b477";
-
-    } catch (error) {
-        skillStatus.textContent = error.message;
-        skillStatus.style.color = "#ff7777";
-    }
-});
-
-// Update skill
 async function updateSkill(index, skill) {
     try {
         const response = await apiFetch(`${API_URL}/skills/${index}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ skill })
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to update skill");
-        }
+        if (!response.ok) throw new Error(result.message || "Update failed.");
 
         currentSkills = result.skills;
         displaySkills();
 
-        skillStatus.textContent = "Skill updated successfully!";
-        skillStatus.style.color = "#d4b477";
+        if (skillStatus) skillStatus.textContent = "Skill updated successfully!";
 
     } catch (error) {
-        skillStatus.textContent = error.message;
-        skillStatus.style.color = "#ff7777";
+        if (skillStatus) skillStatus.textContent = error.message;
     }
 }
 
-// Delete skill
 async function deleteSkill(index) {
     try {
         const response = await apiFetch(`${API_URL}/skills/${index}`, {
             method: "DELETE"
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to delete skill");
-        }
+        if (!response.ok) throw new Error(result.message || "Delete failed.");
 
         currentSkills = result.skills;
         displaySkills();
 
-        skillStatus.textContent = "Skill deleted successfully!";
-        skillStatus.style.color = "#d4b477";
+        if (skillStatus) skillStatus.textContent = "Skill deleted successfully!";
 
     } catch (error) {
-        skillStatus.textContent = error.message;
-        skillStatus.style.color = "#ff7777";
+        if (skillStatus) skillStatus.textContent = error.message;
     }
 }
 
 // =================================
-// PROJECTS MANAGEMENT
+// PROJECT MANAGEMENT
 // =================================
 
-const projectForm = document.getElementById("project-form");
 const projectTitle = document.getElementById("project-title");
 const projectDescription = document.getElementById("project-description");
 const projectsList = document.getElementById("projects-list");
 const projectStatus = document.getElementById("project-status");
 
-let currentProjects = [];
-
-// Load projects
 async function loadProjects() {
+    if (!projectsList) return;
+
     try {
         const response = await apiFetch(`${API_URL}/projects`);
 
-        if (!response.ok) {
-            throw new Error("Unable to load projects");
-        }
+        if (!response.ok) throw new Error("Unable to load projects.");
 
-        currentProjects = await response.json();
+        currentProjects = await readResponse(response);
         displayProjects();
 
     } catch (error) {
-        projectStatus.textContent = error.message;
+        if (projectStatus) projectStatus.textContent = error.message;
     }
 }
 
-// Display projects
 function displayProjects() {
+    if (!projectsList) return;
+
     projectsList.innerHTML = "";
 
     currentProjects.forEach((project, index) => {
@@ -360,7 +404,6 @@ function displayProjects() {
 
         editButton.addEventListener("click", () => {
             const newTitle = prompt("Edit project title:", project.title);
-
             if (newTitle === null) return;
 
             const newDescription = prompt(
@@ -379,9 +422,7 @@ function displayProjects() {
         deleteButton.textContent = "Delete";
 
         deleteButton.addEventListener("click", () => {
-            if (confirm("Delete this project?")) {
-                deleteProject(index);
-            }
+            if (confirm("Delete this project?")) deleteProject(index);
         });
 
         card.append(heading, description, editButton, deleteButton);
@@ -391,94 +432,84 @@ function displayProjects() {
     loadDashboardStats();
 }
 
-// Add project
-projectForm.addEventListener("submit", async event => {
-    event.preventDefault();
+if (projectForm) {
+    projectForm.addEventListener("submit", async event => {
+        event.preventDefault();
 
-    const project = {
-        title: projectTitle.value.trim(),
-        description: projectDescription.value.trim()
-    };
+        const project = {
+            title: projectTitle?.value.trim() || "",
+            description: projectDescription?.value.trim() || ""
+        };
 
-    try {
-        const response = await apiFetch(`${API_URL}/projects`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(project)
-        });
+        if (!project.title || !project.description) return;
 
-        const result = await response.json();
+        try {
+            const response = await apiFetch(`${API_URL}/projects`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(project)
+            });
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to add project");
+            const result = await readResponse(response);
+
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to add project.");
+            }
+
+            currentProjects = result.projects;
+            displayProjects();
+            projectForm.reset();
+
+            if (projectStatus) {
+                projectStatus.textContent = "Project added successfully!";
+                projectStatus.style.color = "#d4b477";
+            }
+
+        } catch (error) {
+            if (projectStatus) projectStatus.textContent = error.message;
         }
+    });
+}
 
-        currentProjects = result.projects;
-        displayProjects();
-
-        projectForm.reset();
-        projectStatus.textContent = "Project added successfully!";
-        projectStatus.style.color = "#d4b477";
-
-    } catch (error) {
-        projectStatus.textContent = error.message;
-        projectStatus.style.color = "#ff7777";
-    }
-});
-
-// Update project
 async function updateProject(index, title, description) {
     try {
         const response = await apiFetch(`${API_URL}/projects/${index}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ title, description })
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to update project");
-        }
+        if (!response.ok) throw new Error(result.message || "Update failed.");
 
         currentProjects = result.projects;
         displayProjects();
 
-        projectStatus.textContent = "Project updated successfully!";
-        projectStatus.style.color = "#d4b477";
+        if (projectStatus) projectStatus.textContent = "Project updated successfully!";
 
     } catch (error) {
-        projectStatus.textContent = error.message;
-        projectStatus.style.color = "#ff7777";
+        if (projectStatus) projectStatus.textContent = error.message;
     }
 }
 
-// Delete project
 async function deleteProject(index) {
     try {
         const response = await apiFetch(`${API_URL}/projects/${index}`, {
             method: "DELETE"
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to delete project");
-        }
+        if (!response.ok) throw new Error(result.message || "Delete failed.");
 
         currentProjects = result.projects;
         displayProjects();
 
-        projectStatus.textContent = "Project deleted successfully!";
-        projectStatus.style.color = "#d4b477";
+        if (projectStatus) projectStatus.textContent = "Project deleted successfully!";
 
     } catch (error) {
-        projectStatus.textContent = error.message;
-        projectStatus.style.color = "#ff7777";
+        if (projectStatus) projectStatus.textContent = error.message;
     }
 }
 
@@ -486,32 +517,29 @@ async function deleteProject(index) {
 // ACHIEVEMENTS MANAGEMENT
 // =================================
 
-const achievementForm = document.getElementById("achievement-form");
 const achievementInput = document.getElementById("achievement-input");
 const achievementsList = document.getElementById("achievements-list");
 const achievementStatus = document.getElementById("achievement-status");
 
-let currentAchievements = [];
-
-// Load achievements
 async function loadAchievements() {
+    if (!achievementsList) return;
+
     try {
         const response = await apiFetch(`${API_URL}/achievements`);
 
-        if (!response.ok) {
-            throw new Error("Unable to load achievements");
-        }
+        if (!response.ok) throw new Error("Unable to load achievements.");
 
-        currentAchievements = await response.json();
+        currentAchievements = await readResponse(response);
         displayAchievements();
 
     } catch (error) {
-        achievementStatus.textContent = error.message;
+        if (achievementStatus) achievementStatus.textContent = error.message;
     }
 }
 
-// Display achievements
 function displayAchievements() {
+    if (!achievementsList) return;
+
     achievementsList.innerHTML = "";
 
     currentAchievements.forEach((achievement, index) => {
@@ -525,13 +553,10 @@ function displayAchievements() {
         editButton.textContent = "Edit";
 
         editButton.addEventListener("click", () => {
-            const updatedAchievement = prompt(
-                "Edit achievement:",
-                achievement
-            );
+            const updated = prompt("Edit achievement:", achievement);
 
-            if (updatedAchievement && updatedAchievement.trim()) {
-                updateAchievement(index, updatedAchievement.trim());
+            if (updated && updated.trim()) {
+                updateAchievement(index, updated.trim());
             }
         });
 
@@ -551,94 +576,84 @@ function displayAchievements() {
     loadDashboardStats();
 }
 
-// Add achievement
-achievementForm.addEventListener("submit", async event => {
-    event.preventDefault();
+if (achievementForm) {
+    achievementForm.addEventListener("submit", async event => {
+        event.preventDefault();
 
-    const achievement = achievementInput.value.trim();
+        const achievement = achievementInput?.value.trim();
+        if (!achievement) return;
 
-    if (!achievement) return;
+        try {
+            const response = await apiFetch(`${API_URL}/achievements`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ achievement })
+            });
 
-    try {
-        const response = await apiFetch(`${API_URL}/achievements`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ achievement })
-        });
+            const result = await readResponse(response);
 
-        const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || "Unable to add achievement.");
+            }
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to add achievement");
+            currentAchievements = result.achievements;
+            displayAchievements();
+            achievementForm.reset();
+
+            if (achievementStatus) {
+                achievementStatus.textContent = "Achievement added successfully!";
+                achievementStatus.style.color = "#d4b477";
+            }
+
+        } catch (error) {
+            if (achievementStatus) achievementStatus.textContent = error.message;
         }
+    });
+}
 
-        currentAchievements = result.achievements;
-        displayAchievements();
-
-        achievementForm.reset();
-
-        achievementStatus.textContent = "Achievement added successfully!";
-        achievementStatus.style.color = "#d4b477";
-
-    } catch (error) {
-        achievementStatus.textContent = error.message;
-        achievementStatus.style.color = "#ff7777";
-    }
-});
-
-// Update achievement
 async function updateAchievement(index, achievement) {
     try {
         const response = await apiFetch(`${API_URL}/achievements/${index}`, {
             method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ achievement })
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to update achievement");
-        }
+        if (!response.ok) throw new Error(result.message || "Update failed.");
 
         currentAchievements = result.achievements;
         displayAchievements();
 
-        achievementStatus.textContent = "Achievement updated successfully!";
-        achievementStatus.style.color = "#d4b477";
+        if (achievementStatus) {
+            achievementStatus.textContent = "Achievement updated successfully!";
+        }
 
     } catch (error) {
-        achievementStatus.textContent = error.message;
-        achievementStatus.style.color = "#ff7777";
+        if (achievementStatus) achievementStatus.textContent = error.message;
     }
 }
 
-// Delete achievement
 async function deleteAchievement(index) {
     try {
         const response = await apiFetch(`${API_URL}/achievements/${index}`, {
             method: "DELETE"
         });
 
-        const result = await response.json();
+        const result = await readResponse(response);
 
-        if (!response.ok) {
-            throw new Error(result.message || "Unable to delete achievement");
-        }
+        if (!response.ok) throw new Error(result.message || "Delete failed.");
 
         currentAchievements = result.achievements;
         displayAchievements();
 
-        achievementStatus.textContent = "Achievement deleted successfully!";
-        achievementStatus.style.color = "#d4b477";
+        if (achievementStatus) {
+            achievementStatus.textContent = "Achievement deleted successfully!";
+        }
 
     } catch (error) {
-        achievementStatus.textContent = error.message;
-        achievementStatus.style.color = "#ff7777";
+        if (achievementStatus) achievementStatus.textContent = error.message;
     }
 }
 
@@ -651,19 +666,23 @@ async function loadDashboardStats() {
         const response = await apiFetch(`${API_URL}/portfolio`);
 
         if (!response.ok) {
-            throw new Error("Unable to load dashboard statistics");
+            throw new Error("Unable to load dashboard statistics.");
         }
 
-        const data = await response.json();
+        const data = await readResponse(response);
 
-        document.getElementById("skills-count").textContent =
-            String((data.skills || []).length).padStart(2, "0");
+        const counts = {
+            "skills-count": data.skills || [],
+            "projects-count": data.projects || [],
+            "achievements-count": data.achievements || []
+        };
 
-        document.getElementById("projects-count").textContent =
-            String((data.projects || []).length).padStart(2, "0");
-
-        document.getElementById("achievements-count").textContent =
-            String((data.achievements || []).length).padStart(2, "0");
+        Object.entries(counts).forEach(([id, items]) => {
+            const element = document.getElementById(id);
+            if (element) {
+                element.textContent = String(items.length).padStart(2, "0");
+            }
+        });
 
     } catch (error) {
         console.error("Dashboard statistics error:", error);
@@ -673,9 +692,6 @@ async function loadDashboardStats() {
 // =================================
 // PROFILE IMAGE PREVIEW
 // =================================
-
-const profileImageInput = document.getElementById("profile-image");
-const profilePreview = document.getElementById("profile-preview");
 
 if (profileImageInput && profilePreview) {
     profileImageInput.addEventListener("change", function () {
@@ -692,25 +708,22 @@ if (profileImageInput && profilePreview) {
 // PROFILE IMAGE UPLOAD
 // =================================
 
-const uploadImageButton = document.getElementById("upload-image-btn");
-const imageStatus = document.getElementById("image-status");
-
 if (uploadImageButton && profileImageInput) {
     uploadImageButton.addEventListener("click", async function () {
         const file = profileImageInput.files[0];
 
         if (!file) {
-            imageStatus.textContent = "Please select an image first.";
+            if (imageStatus) imageStatus.textContent = "Please select an image first.";
             return;
         }
 
         if (!file.type.startsWith("image/")) {
-            imageStatus.textContent = "Please select a valid image.";
+            if (imageStatus) imageStatus.textContent = "Please select a valid image.";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            imageStatus.textContent = "Image must be smaller than 5 MB.";
+            if (imageStatus) imageStatus.textContent = "Image must be smaller than 5 MB.";
             return;
         }
 
@@ -719,26 +732,30 @@ if (uploadImageButton && profileImageInput) {
 
         try {
             uploadImageButton.disabled = true;
-            imageStatus.textContent = "Uploading image...";
+            if (imageStatus) imageStatus.textContent = "Uploading image...";
 
             const response = await apiFetch(`${API_URL}/profile/upload`, {
                 method: "POST",
                 body: formData
             });
 
-            const result = await response.json();
+            const result = await readResponse(response);
 
             if (!response.ok) {
-                throw new Error(result.message || "Image upload failed");
+                throw new Error(result.message || "Image upload failed.");
             }
 
-            profilePreview.src = `${API_BASE_URL}${result.profileImage}`;
-            profilePreview.style.display = "block";
+            if (profilePreview) {
+                profilePreview.src = `${API_BASE_URL}${result.profileImage}`;
+                profilePreview.style.display = "block";
+            }
 
-            imageStatus.textContent = "Profile photo uploaded successfully!";
+            if (imageStatus) {
+                imageStatus.textContent = "Profile photo uploaded successfully!";
+            }
 
         } catch (error) {
-            imageStatus.textContent = error.message;
+            if (imageStatus) imageStatus.textContent = error.message;
         } finally {
             uploadImageButton.disabled = false;
         }
@@ -746,46 +763,9 @@ if (uploadImageButton && profileImageInput) {
 }
 
 // =================================
-// ADMIN LOGIN
+// LOAD ALL DASHBOARD DATA
 // =================================
 
-loginForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const password = document.getElementById("admin-password").value;
-
-    try {
-        loginStatus.textContent = "Verifying password...";
-
-        const response = await fetch(`${API_URL}/admin/login`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ password })
-        });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-            throw new Error(result.message || "Login failed.");
-        }
-
-        adminToken = result.token;
-        sessionStorage.setItem("adminToken", adminToken);
-
-        document.getElementById("admin-password").value = "";
-        loginStatus.textContent = "";
-
-        showDashboard();
-        loadAllDashboardData();
-
-    } catch (error) {
-        loginStatus.textContent = error.message;
-    }
-});
-
-// Load all dashboard data
 function loadAllDashboardData() {
     loadProfile();
     loadSkills();

@@ -25,13 +25,14 @@ html {
 }
 
 body {
+    min-height: 100vh;
     background:
-        radial-gradient(ellipse at 80% 0%, rgba(82,116,91,0.09), transparent 35%),
+        radial-gradient(ellipse at 80% 0%, rgba(82,116,91,0.12), transparent 40%),
         var(--black);
     color: var(--white);
     font-family: 'DM Sans', sans-serif;
-    min-height: 100vh;
     line-height: 1.6;
+    overflow-x: hidden;
 }
 
 button, input, textarea {
@@ -42,34 +43,37 @@ button {
     cursor: pointer;
 }
 
-/* MAIN LAYOUT */
+/* DASHBOARD */
 
 .dashboard {
     display: flex;
+    width: 100%;
     min-height: 100vh;
 }
 
 /* SIDEBAR */
 
 .sidebar {
-    width: 260px;
-    min-height: 100vh;
-    padding: 38px 24px;
-    background: rgba(17,20,17,0.96);
+    width: 250px;
+    min-width: 250px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    padding: 35px 22px;
+    background: rgba(17,20,17,0.98);
     border-right: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    position: sticky;
-    top: 0;
-    height: 100vh;
+    overflow-y: auto;
 }
 
 .sidebar h2 {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 35px;
+    font-size: 34px;
+    font-weight: 600;
     color: var(--gold);
-    margin-bottom: 65px;
+    margin-bottom: 55px;
     letter-spacing: 1px;
 }
 
@@ -81,7 +85,7 @@ button {
     color: var(--muted);
     font-size: 10px;
     letter-spacing: 3px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
     text-transform: uppercase;
 }
 
@@ -93,20 +97,20 @@ button {
 
 .sidebar nav a,
 .view-site {
+    display: block;
     text-decoration: none;
     color: var(--muted);
-    padding: 14px 16px;
+    padding: 13px 15px;
     font-size: 12px;
-    letter-spacing: 0.5px;
     border: 1px solid transparent;
     border-radius: 7px;
-    transition: 0.3s ease;
+    transition: 0.25s ease;
 }
 
 .sidebar nav a:hover,
 .sidebar nav a.active {
     color: var(--gold-light);
-    background: rgba(212,180,119,0.08);
+    background: rgba(212,180,119,0.09);
     border-color: var(--line);
     transform: translateX(3px);
 }
@@ -127,36 +131,41 @@ button {
 
 .main-content {
     flex: 1;
-    padding: 45px 6%;
     min-width: 0;
+    width: calc(100% - 250px);
     max-width: 1700px;
+    padding: 38px clamp(24px, 4vw, 65px) 70px;
+    margin: 0 auto;
 }
 
 .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 24px;
     border-bottom: 1px solid var(--line);
-    padding-bottom: 25px;
 }
 
 .eyebrow {
+    color: var(--gold);
     font-size: 10px;
     letter-spacing: 3px;
-    color: var(--gold);
     text-transform: uppercase;
 }
 
 .topbar h1 {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 43px;
+    font-size: clamp(32px, 3vw, 46px);
     font-weight: 500;
     margin-top: 5px;
+    line-height: 1.15;
 }
 
 .admin-badge {
     width: 48px;
     height: 48px;
+    min-width: 48px;
     border: 1px solid var(--gold);
     color: var(--gold);
     display: grid;
@@ -170,13 +179,13 @@ button {
 /* WELCOME */
 
 .welcome {
-    margin-top: 40px;
-    padding: 58px;
+    margin-top: 35px;
+    padding: clamp(30px, 5vw, 65px);
     background:
         radial-gradient(circle at 90% 20%, rgba(82,116,91,0.25), transparent 40%),
         linear-gradient(135deg, #191e18, #101310);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 14px;
     position: relative;
     overflow: hidden;
 }
@@ -184,10 +193,10 @@ button {
 .welcome::after {
     content: 'PR';
     position: absolute;
-    right: 45px;
-    bottom: -55px;
+    right: 35px;
+    bottom: -65px;
     font-family: 'Cormorant Garamond', serif;
-    font-size: 190px;
+    font-size: clamp(120px, 15vw, 200px);
     color: rgba(212,180,119,0.045);
     pointer-events: none;
 }
@@ -200,11 +209,14 @@ button {
 }
 
 .welcome h2 {
+    max-width: 750px;
     font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(40px, 5vw, 65px);
+    font-size: clamp(38px, 5vw, 68px);
     font-weight: 500;
-    line-height: 1.1;
+    line-height: 1.08;
     margin: 20px 0;
+    position: relative;
+    z-index: 1;
 }
 
 .welcome span {
@@ -212,26 +224,27 @@ button {
     font-size: 13px;
 }
 
-/* STAT CARDS */
+/* STATS */
 
 .stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
-    margin-top: 30px;
+    margin-top: 28px;
 }
 
 .stat-card {
-    padding: 27px;
-    background: linear-gradient(145deg, #151a15, #101310);
+    min-width: 0;
+    padding: 25px;
+    background: linear-gradient(145deg, #171c17, #101310);
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 11px;
     transition: 0.3s ease;
 }
 
 .stat-card:hover {
     border-color: var(--gold);
-    transform: translateY(-5px);
+    transform: translateY(-4px);
 }
 
 .stat-card span {
@@ -252,19 +265,20 @@ button {
     font-size: 12px;
 }
 
-/* MANAGEMENT SECTIONS */
+/* MANAGEMENT */
 
 .management-section {
-    margin-top: 50px;
-    padding: 35px;
+    margin-top: 38px;
+    padding: clamp(22px, 3vw, 38px);
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: rgba(17,20,17,0.75);
+    border-radius: 12px;
+    background: rgba(17,20,17,0.82);
+    min-width: 0;
 }
 
 .management-section h2 {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 35px;
+    font-size: 34px;
     color: var(--gold);
     margin-bottom: 10px;
     font-weight: 500;
@@ -275,7 +289,7 @@ button {
     font-size: 13px;
 }
 
-/* ALL FORMS */
+/* FORMS */
 
 #profile-form,
 #skill-form,
@@ -284,8 +298,9 @@ button {
     display: flex;
     flex-direction: column;
     gap: 13px;
-    max-width: 700px;
-    margin-top: 28px;
+    width: 100%;
+    max-width: 750px;
+    margin-top: 26px;
 }
 
 #profile-form label,
@@ -307,7 +322,8 @@ button {
 #project-form textarea,
 #achievement-form input {
     width: 100%;
-    padding: 15px 17px;
+    min-width: 0;
+    padding: 14px 16px;
     background: #0c0f0c;
     border: 1px solid rgba(212,180,119,0.2);
     border-radius: 7px;
@@ -338,7 +354,7 @@ textarea::placeholder {
     color: #77796f;
 }
 
-/* PHOTO UPLOAD */
+/* IMAGE UPLOAD */
 
 .profile-image-upload {
     padding: 24px;
@@ -352,6 +368,9 @@ textarea::placeholder {
 }
 
 #profile-preview {
+    max-width: 220px;
+    max-height: 220px;
+    object-fit: cover;
     border: 2px solid var(--gold);
     padding: 4px;
     background: var(--surface);
@@ -361,13 +380,14 @@ textarea::placeholder {
     max-width: 100%;
 }
 
-/* BUTTONS */
+/* FORM BUTTONS */
 
 #profile-form button,
 #skill-form button,
 #project-form button,
 #achievement-form button {
     width: fit-content;
+    max-width: 100%;
     padding: 14px 24px;
     margin-top: 12px;
     background: linear-gradient(135deg, var(--gold-light), var(--gold));
@@ -389,34 +409,28 @@ textarea::placeholder {
     box-shadow: 0 7px 22px rgba(212,180,119,0.16);
 }
 
-#profile-form button:disabled,
-#skill-form button:disabled,
-#project-form button:disabled,
-#achievement-form button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
-
 /* CONTENT LISTS */
 
 #skills-list,
 #projects-list,
 #achievements-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
     gap: 17px;
-    margin-top: 28px;
+    margin-top: 26px;
 }
 
 .skill-item,
 .project-item,
 .achievement-item {
+    min-width: 0;
     padding: 23px;
     background: linear-gradient(145deg, #171c17, #101310);
     border: 1px solid var(--line);
     border-radius: 9px;
     color: var(--white);
     transition: 0.3s ease;
+    overflow-wrap: anywhere;
 }
 
 .skill-item:hover,
@@ -459,7 +473,7 @@ textarea::placeholder {
     color: var(--white);
 }
 
-/* EDIT AND DELETE BUTTONS */
+/* EDIT AND DELETE */
 
 .skill-item button,
 .project-item button,
@@ -490,50 +504,148 @@ textarea::placeholder {
     border-color: rgba(169,79,79,0.3);
 }
 
-.skill-item button:last-child:hover,
-.project-item button:last-child:hover,
-.achievement-item button:last-child:hover {
-    background: var(--danger);
-    color: white;
-}
-
-/* STATUS MESSAGES */
+/* STATUS */
 
 #skill-status,
 #project-status,
 #achievement-status,
-#image-status {
+#image-status,
+#login-status,
+#status-message {
     margin-top: 14px;
     font-size: 12px;
     color: var(--gold-light);
 }
 
-/* RESPONSIVE */
+/* LOGIN SCREEN */
 
-@media (max-width: 1100px) {
-    .stats {
-        grid-template-columns: repeat(2, 1fr);
+#admin-login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at top right, rgba(212,180,119,0.12), transparent 35%),
+        #090a09;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 45px 38px;
+    background: #111411;
+    border: 1px solid rgba(212,180,119,0.3);
+    border-radius: 12px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+}
+
+.login-label {
+    color: var(--gold);
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+.login-card h1 {
+    margin: 18px 0 10px;
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+}
+
+.login-card > p {
+    margin-bottom: 30px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.login-card label {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--gold);
+    font-size: 13px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 20px;
+    color: var(--white);
+    background: #090a09;
+    border: 1px solid rgba(212,180,119,0.3);
+    border-radius: 6px;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: var(--gold);
+}
+
+.login-card button {
+    width: 100%;
+    padding: 14px;
+    color: #090a09;
+    background: var(--gold);
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.login-card button:hover {
+    background: var(--gold-light);
+}
+
+/* LAPTOPS */
+
+@media (max-width: 1200px) {
+    .sidebar {
+        width: 220px;
+        min-width: 220px;
+        padding: 28px 16px;
     }
 
     .main-content {
-        padding: 35px 4%;
+        width: calc(100% - 220px);
+        padding: 30px 24px 55px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* TABLETS */
 
 @media (max-width: 800px) {
     .sidebar {
-        width: 210px;
-        padding: 25px 15px;
+        width: 185px;
+        min-width: 185px;
+        padding: 22px 12px;
+    }
+
+    .sidebar h2 {
+        font-size: 27px;
+        margin-bottom: 35px;
+    }
+
+    .main-content {
+        width: calc(100% - 185px);
+        padding: 25px 18px 45px;
     }
 
     .welcome {
-        padding: 35px 25px;
+        padding: 30px 23px;
     }
 
     .management-section {
-        padding: 25px 18px;
+        padding: 22px 16px;
     }
 }
+
+/* MOBILE */
 
 @media (max-width: 550px) {
     .dashboard {
@@ -542,18 +654,29 @@ textarea::placeholder {
 
     .sidebar {
         width: 100%;
+        min-width: 0;
         min-height: auto;
         height: auto;
         position: relative;
+        padding: 22px 18px;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+        overflow: visible;
     }
 
     .sidebar h2 {
+        font-size: 29px;
         margin-bottom: 20px;
+    }
+
+    .sidebar-label {
+        margin-bottom: 12px;
     }
 
     .sidebar nav {
         flex-direction: row;
         flex-wrap: wrap;
+        gap: 6px;
     }
 
     .sidebar nav a {
@@ -561,24 +684,46 @@ textarea::placeholder {
         font-size: 11px;
     }
 
+    .sidebar nav a:hover,
+    .sidebar nav a.active {
+        transform: none;
+    }
+
     .view-site {
-        margin-top: 20px;
+        margin-top: 18px;
     }
 
     .main-content {
-        padding: 25px 18px;
+        width: 100%;
+        padding: 24px 17px 45px;
+    }
+
+    .topbar {
+        padding-bottom: 18px;
     }
 
     .topbar h1 {
         font-size: 32px;
     }
 
+    .admin-badge {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+    }
+
     .stats {
         grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 22px;
     }
 
     .welcome {
-        padding: 30px 22px;
+        margin-top: 24px;
+        padding: 28px 21px;
     }
 
     .welcome h2 {
@@ -586,8 +731,8 @@ textarea::placeholder {
     }
 
     .management-section {
-        margin-top: 30px;
-        padding: 22px 16px;
+        margin-top: 26px;
+        padding: 21px 15px;
     }
 
     .management-section h2 {
@@ -600,93 +745,12 @@ textarea::placeholder {
     #achievement-form button {
         width: 100%;
     }
-}
-/* =================================
-   ADMIN LOGIN SCREEN
-================================= */
 
-#admin-login-screen {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-    background:
-        radial-gradient(circle at top right, rgba(212, 180, 119, 0.12), transparent 35%),
-        #090a09;
-}
+    .login-card {
+        padding: 35px 24px;
+    }
 
-.login-card {
-    width: 100%;
-    max-width: 440px;
-    padding: 45px 38px;
-    background: #111411;
-    border: 1px solid rgba(212, 180, 119, 0.3);
-    border-radius: 12px;
-    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
-}
-
-.login-label {
-    color: #d4b477;
-    font-size: 11px;
-    letter-spacing: 4px;
-}
-
-.login-card h1 {
-    margin: 18px 0 10px;
-    color: #f0d8a5;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 42px;
-}
-
-.login-card > p {
-    margin-bottom: 30px;
-    color: #a5a69c;
-    font-size: 14px;
-}
-
-.login-card label {
-    display: block;
-    margin-bottom: 10px;
-    color: #d4b477;
-    font-size: 13px;
-}
-
-.login-card input {
-    width: 100%;
-    padding: 14px;
-    margin-bottom: 20px;
-    color: #f4f0e7;
-    background: #090a09;
-    border: 1px solid rgba(212, 180, 119, 0.3);
-    border-radius: 6px;
-    outline: none;
-}
-
-.login-card input:focus {
-    border-color: #d4b477;
-}
-
-.login-card button {
-    width: 100%;
-    padding: 14px;
-    color: #090a09;
-    background: #d4b477;
-    border: none;
-    border-radius: 6px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.login-card button:hover {
-    background: #f0d8a5;
-}
-
-#login-status {
-    margin-top: 15px;
-    color: #d4b477;
-    font-size: 13px;
+    .login-card h1 {
+        font-size: 36px;
+    }
 }
