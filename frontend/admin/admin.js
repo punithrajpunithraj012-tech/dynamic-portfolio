@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_BASE_URL = "https://dynamic-portfolio-api-r20v.onrender.com";
 const API_BASE_URL = "http://localhost:5000";
 
 let adminToken = sessionStorage.getItem("adminToken");

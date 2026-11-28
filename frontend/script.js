@@ -1,5 +1,5 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = "https://dynamic-portfolio-api-r20v.onrender.com/api";
 const API_BASE_URL = "http://localhost:5000";
 
 // Default portfolio content
