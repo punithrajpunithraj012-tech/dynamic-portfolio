@@ -86,6 +86,17 @@ async function loadPublicProfile() {
 
         if (profileFrame && profile.profileImage) {
 
+            const profilePhoto = profileFrame.querySelector(".profile-image");
+
+            if (profilePhoto) {
+                const imagePath = profile.profileImage.startsWith("http")
+                    ? profile.profileImage
+                    : `${API_BASE_URL}${profile.profileImage}`;
+
+                profilePhoto.src = imagePath + "?t=" + Date.now();
+                profilePhoto.style.display = "block";
+            }
+
             
 
             // Keep frame text above the photo
@@ -209,4 +220,5 @@ async function loadPortfolioContent() {
 
 // Load all dynamic content
 loadPortfolioContent();
+
 
