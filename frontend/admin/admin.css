@@ -1,0 +1,692 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+    --black: #090a09;
+    --surface: #111411;
+    --surface-light: #191e18;
+    --gold: #d4b477;
+    --gold-light: #f0d8a5;
+    --emerald: #52745b;
+    --white: #f4f0e7;
+    --muted: #a5a69c;
+    --line: rgba(212,180,119,0.22);
+    --danger: #a94f4f;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background:
+        radial-gradient(ellipse at 80% 0%, rgba(82,116,91,0.09), transparent 35%),
+        var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+/* MAIN LAYOUT */
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    padding: 38px 24px;
+    background: rgba(17,20,17,0.96);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.sidebar h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 35px;
+    color: var(--gold);
+    margin-bottom: 65px;
+    letter-spacing: 1px;
+}
+
+.sidebar h2 span {
+    color: var(--white);
+}
+
+.sidebar-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.sidebar nav a,
+.view-site {
+    text-decoration: none;
+    color: var(--muted);
+    padding: 14px 16px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    transition: 0.3s ease;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    color: var(--gold-light);
+    background: rgba(212,180,119,0.08);
+    border-color: var(--line);
+    transform: translateX(3px);
+}
+
+.view-site {
+    margin-top: auto;
+    border: 1px solid var(--line);
+    color: var(--gold);
+    text-align: center;
+}
+
+.view-site:hover {
+    background: var(--gold);
+    color: var(--black);
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+    flex: 1;
+    padding: 45px 6%;
+    min-width: 0;
+    max-width: 1700px;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 25px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+}
+
+.topbar h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 43px;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+.admin-badge {
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    display: grid;
+    place-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    border-radius: 50%;
+    background: rgba(212,180,119,0.06);
+}
+
+/* WELCOME */
+
+.welcome {
+    margin-top: 40px;
+    padding: 58px;
+    background:
+        radial-gradient(circle at 90% 20%, rgba(82,116,91,0.25), transparent 40%),
+        linear-gradient(135deg, #191e18, #101310);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+}
+
+.welcome::after {
+    content: 'PR';
+    position: absolute;
+    right: 45px;
+    bottom: -55px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 190px;
+    color: rgba(212,180,119,0.045);
+    pointer-events: none;
+}
+
+.welcome p {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.welcome h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 5vw, 65px);
+    font-weight: 500;
+    line-height: 1.1;
+    margin: 20px 0;
+}
+
+.welcome span {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* STAT CARDS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 30px;
+}
+
+.stat-card {
+    padding: 27px;
+    background: linear-gradient(145deg, #151a15, #101310);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    transition: 0.3s ease;
+}
+
+.stat-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-5px);
+}
+
+.stat-card span {
+    color: var(--gold);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.stat-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 43px;
+    margin: 12px 0;
+    font-weight: 500;
+}
+
+.stat-card p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* MANAGEMENT SECTIONS */
+
+.management-section {
+    margin-top: 50px;
+    padding: 35px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: rgba(17,20,17,0.75);
+}
+
+.management-section h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 35px;
+    color: var(--gold);
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.management-section p {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ALL FORMS */
+
+#profile-form,
+#skill-form,
+#project-form,
+#achievement-form {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    max-width: 700px;
+    margin-top: 28px;
+}
+
+#profile-form label,
+#skill-form label,
+#project-form label,
+#achievement-form label {
+    color: var(--gold-light);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-top: 8px;
+}
+
+#profile-form input,
+#profile-form textarea,
+#skill-form input,
+#project-form input,
+#project-form textarea,
+#achievement-form input {
+    width: 100%;
+    padding: 15px 17px;
+    background: #0c0f0c;
+    border: 1px solid rgba(212,180,119,0.2);
+    border-radius: 7px;
+    color: var(--white);
+    font-size: 13px;
+    outline: none;
+    transition: 0.25s ease;
+}
+
+#profile-form textarea,
+#project-form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+#profile-form input:focus,
+#profile-form textarea:focus,
+#skill-form input:focus,
+#project-form input:focus,
+#project-form textarea:focus,
+#achievement-form input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212,180,119,0.08);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #77796f;
+}
+
+/* PHOTO UPLOAD */
+
+.profile-image-upload {
+    padding: 24px;
+    border: 1px dashed var(--line);
+    border-radius: 9px;
+    background: rgba(212,180,119,0.035);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+#profile-preview {
+    border: 2px solid var(--gold);
+    padding: 4px;
+    background: var(--surface);
+}
+
+#profile-image {
+    max-width: 100%;
+}
+
+/* BUTTONS */
+
+#profile-form button,
+#skill-form button,
+#project-form button,
+#achievement-form button {
+    width: fit-content;
+    padding: 14px 24px;
+    margin-top: 12px;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold));
+    color: #090a09;
+    border: none;
+    border-radius: 5px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+#profile-form button:hover,
+#skill-form button:hover,
+#project-form button:hover,
+#achievement-form button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 22px rgba(212,180,119,0.16);
+}
+
+#profile-form button:disabled,
+#skill-form button:disabled,
+#project-form button:disabled,
+#achievement-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* CONTENT LISTS */
+
+#skills-list,
+#projects-list,
+#achievements-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 17px;
+    margin-top: 28px;
+}
+
+.skill-item,
+.project-item,
+.achievement-item {
+    padding: 23px;
+    background: linear-gradient(145deg, #171c17, #101310);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    color: var(--white);
+    transition: 0.3s ease;
+}
+
+.skill-item:hover,
+.project-item:hover,
+.achievement-item:hover {
+    border-color: rgba(212,180,119,0.65);
+    transform: translateY(-3px);
+}
+
+.skill-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.skill-item span {
+    flex: 1;
+    font-size: 13px;
+}
+
+.project-item h3 {
+    color: var(--gold-light);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 25px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.project-item p,
+.achievement-item p {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 18px;
+    font-size: 13px;
+}
+
+.achievement-item p {
+    color: var(--white);
+}
+
+/* EDIT AND DELETE BUTTONS */
+
+.skill-item button,
+.project-item button,
+.achievement-item button {
+    padding: 9px 14px;
+    margin: 5px 5px 0 0;
+    background: rgba(212,180,119,0.13);
+    color: var(--gold-light);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    font-size: 10px;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+
+.skill-item button:hover,
+.project-item button:hover,
+.achievement-item button:hover {
+    background: var(--gold);
+    color: var(--black);
+}
+
+.skill-item button:last-child,
+.project-item button:last-child,
+.achievement-item button:last-child {
+    background: rgba(169,79,79,0.13);
+    color: #e3a0a0;
+    border-color: rgba(169,79,79,0.3);
+}
+
+.skill-item button:last-child:hover,
+.project-item button:last-child:hover,
+.achievement-item button:last-child:hover {
+    background: var(--danger);
+    color: white;
+}
+
+/* STATUS MESSAGES */
+
+#skill-status,
+#project-status,
+#achievement-status,
+#image-status {
+    margin-top: 14px;
+    font-size: 12px;
+    color: var(--gold-light);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-content {
+        padding: 35px 4%;
+    }
+}
+
+@media (max-width: 800px) {
+    .sidebar {
+        width: 210px;
+        padding: 25px 15px;
+    }
+
+    .welcome {
+        padding: 35px 25px;
+    }
+
+    .management-section {
+        padding: 25px 18px;
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        height: auto;
+        position: relative;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 20px;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .sidebar nav a {
+        padding: 10px;
+        font-size: 11px;
+    }
+
+    .view-site {
+        margin-top: 20px;
+    }
+
+    .main-content {
+        padding: 25px 18px;
+    }
+
+    .topbar h1 {
+        font-size: 32px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome {
+        padding: 30px 22px;
+    }
+
+    .welcome h2 {
+        font-size: 39px;
+    }
+
+    .management-section {
+        margin-top: 30px;
+        padding: 22px 16px;
+    }
+
+    .management-section h2 {
+        font-size: 29px;
+    }
+
+    #profile-form button,
+    #skill-form button,
+    #project-form button,
+    #achievement-form button {
+        width: 100%;
+    }
+}
+/* =================================
+   ADMIN LOGIN SCREEN
+================================= */
+
+#admin-login-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background:
+        radial-gradient(circle at top right, rgba(212, 180, 119, 0.12), transparent 35%),
+        #090a09;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    padding: 45px 38px;
+    background: #111411;
+    border: 1px solid rgba(212, 180, 119, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
+
+.login-label {
+    color: #d4b477;
+    font-size: 11px;
+    letter-spacing: 4px;
+}
+
+.login-card h1 {
+    margin: 18px 0 10px;
+    color: #f0d8a5;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+}
+
+.login-card > p {
+    margin-bottom: 30px;
+    color: #a5a69c;
+    font-size: 14px;
+}
+
+.login-card label {
+    display: block;
+    margin-bottom: 10px;
+    color: #d4b477;
+    font-size: 13px;
+}
+
+.login-card input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 20px;
+    color: #f4f0e7;
+    background: #090a09;
+    border: 1px solid rgba(212, 180, 119, 0.3);
+    border-radius: 6px;
+    outline: none;
+}
+
+.login-card input:focus {
+    border-color: #d4b477;
+}
+
+.login-card button {
+    width: 100%;
+    padding: 14px;
+    color: #090a09;
+    background: #d4b477;
+    border: none;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.login-card button:hover {
+    background: #f0d8a5;
+}
+
+#login-status {
+    margin-top: 15px;
+    color: #d4b477;
+    font-size: 13px;
+}

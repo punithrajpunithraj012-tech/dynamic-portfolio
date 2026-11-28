@@ -1,0 +1,25 @@
+{
+  "profile": {
+    "name": "Punith Raj",
+    "title": "B.Tech CSE Student",
+    "education": "B.Tech Computer Science and Engineering, University Visvesvaraya College of Engineering",
+    "about": "I am an enthusiastic learner who loves exploring new concepts, improving my knowledge and discovering the world of technology.",
+    "email": "punithrajpunithraj012@gmail.com",
+    "github": "https://github.com/punithrajpunithraj012-tech",
+    "linkedin": "https://www.linkedin.com/in/punith-raj-385795440/",
+    "profileImage": "/uploads/1795852746495.jpeg"
+  },
+  "skills": [
+    "C Programming - Beginner",
+    "Python - Beginner"
+  ],
+  "projects": [
+    {
+      "title": "bankism",
+      "description": "it is a functional prototype that check the payment security before we process through a payment"
+    }
+  ],
+  "achievements": [
+    "participated in H2S sill hackathon and been as top 25 person"
+  ]
+}

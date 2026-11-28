@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punith Raj | Admin Dashboard</title>
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+
+    <!-- ADMIN LOGIN SCREEN -->
+<div id="admin-login-screen">
+    <div class="login-card">
+        <span class="login-label">PRIVATE ACCESS</span>
+        <h1>Welcome Back.</h1>
+        <p>Enter your administrator password to continue.</p>
+
+      
+<form id="admin-login-form">
+    <label for="admin-password">Admin Password</label>
+
+    <input
+        type="password"
+        id="admin-password"
+        placeholder="Enter your password"
+        required
+    >
+
+    <button type="submit">Access Dashboard ↗</button>
+
+    <p id="login-status"></p>
+</form>
+
+
+            <button type="submit">Access Dashboard ↗</button>
+            <p id="login-status"></p>
+        </form>
+    </div>
+</div>
+
+    <div class="dashboard">
+
+        <aside class="sidebar">
+            <h2>Punith Raj<span>.</span></h2>
+            <p class="sidebar-label">MANAGEMENT</p>
+
+            <nav>
+                <a href="#overview" class="active">Overview</a>
+                <a href="#profile">My Profile</a>
+                <a href="#skills">Skills</a>
+                <a href="#projects">Projects</a>
+                <a href="#achievements">Achievements</a>
+            </nav>
+
+            <a href="../index.html" class="view-site">
+                View Portfolio ↗
+            </a>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">CONTROL CENTRE / 001</p>
+                    <h1>Admin Dashboard</h1>
+                </div>
+                <div class="admin-badge">PR</div>
+            </header>
+
+            <section id="overview" class="welcome">
+                <p>WELCOME BACK, PUNITH</p>
+                <h2>Your digital space.<br> Your control.</h2>
+                <span>Manage your portfolio from one place.</span>
+            </section>
+
+            
+<section class="stats">
+
+    <div class="stat-card">
+        <span>PROFILE</span>
+        <h3>01</h3>
+        <p>Personal information</p>
+    </div>
+
+    <div class="stat-card">
+        <span>SKILLS</span>
+        <h3 id="skills-count">00</h3>
+        <p>Total skills</p>
+    </div>
+
+    <div class="stat-card">
+        <span>PROJECTS</span>
+        <h3 id="projects-count">00</h3>
+        <p>Total projects</p>
+    </div>
+
+    <div class="stat-card">
+        <span>ACHIEVEMENTS</span>
+        <h3 id="achievements-count">00</h3>
+        <p>Total achievements</p>
+    </div>
+
+</section>
+
+
+           
+<section id="profile" class="management-section">
+    <h2>Personal Profile</h2>
+    <p>Manage your personal information.</p>
+
+    <form id="profile-form" class="profile-form">
+        <!-- Profile Photo Upload -->
+
+<label for="profile-image">Profile Photo</label>
+
+<div class="profile-image-upload">
+    <img
+        id="profile-preview"
+        src=""
+        alt="Profile Preview"
+        style="display: none; width: 120px; height: 120px; object-fit: cover; border-radius: 50%;"
+    >
+
+    <input
+        type="file"
+        id="profile-image"
+        accept="image/*"
+    >
+
+    <button type="button" id="upload-image-btn">
+        Upload Profile Photo ↗
+    </button>
+
+    <p id="image-status"></p>
+</div>
+
+        <label for="name">Full Name</label>
+        <input type="text" id="name" value="Punith Raj">
+
+        <label for="title">Professional Title</label>
+        <input type="text" id="title" value="B.Tech CSE Student">
+
+        <label for="education">Education</label>
+        <input type="text" id="education"
+            value="B.Tech Computer Science and Engineering">
+
+        <label for="about">About Me</label>
+        <textarea id="about" rows="5">I am an enthusiastic learner who loves exploring new concepts, improving my knowledge and discovering the world of technology.</textarea>
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email">
+
+        <label for="github">GitHub Profile</label>
+        <input type="url" id="github"
+            value="https://github.com/punithrajpunithraj012-tech">
+
+        <label for="linkedin">LinkedIn Profile</label>
+        <input type="url" id="linkedin"
+            value="https://www.linkedin.com/in/punith-raj-385795440/">
+
+        <button type="submit">Save Profile Changes ↗</button>
+
+    </form>
+</section>
+<!-- Skills Management -->
+<section id="skills" class="management-section">
+
+    <h2>Skills Management</h2>
+    <p>Add, update and delete your skills.</p>
+
+    <form id="skill-form">
+
+        <label for="skill-input">Skill Name</label>
+
+        <input
+            type="text"
+            id="skill-input"
+            placeholder="Example: Java - Beginner"
+            required
+        >
+
+        <button type="submit" id="skill-submit">
+            Add Skill ↗
+        </button>
+
+    </form>
+
+    <p id="skill-status"></p>
+
+    <div id="skills-list"></div>
+
+</section>
+<!-- Projects Management -->
+<section id="projects" class="management-section">
+
+    <h2>Projects Management</h2>
+    <p>Add, update and delete your portfolio projects.</p>
+
+    <form id="project-form">
+
+        <label for="project-title">Project Title</label>
+        <input
+            type="text"
+            id="project-title"
+            placeholder="Example: Voyara"
+            required
+        >
+
+        <label for="project-description">Project Description</label>
+        <textarea
+            id="project-description"
+            rows="4"
+            placeholder="Describe your project..."
+            required
+        ></textarea>
+
+        <button type="submit" id="project-submit">
+            Add Project ↗
+        </button>
+
+    </form>
+
+    <p id="project-status"></p>
+
+    <div id="projects-list"></div>
+
+</section>
+<!-- Achievements Management -->
+<section id="achievements" class="management-section">
+
+    <h2>Achievements Management</h2>
+    <p>Add, update and delete your achievements.</p>
+
+    <form id="achievement-form">
+
+        <label for="achievement-input">Achievement</label>
+
+        <input
+            type="text"
+            id="achievement-input"
+            placeholder="Enter your achievement"
+            required
+        >
+
+        <button type="submit">
+            Add Achievement ↗
+        </button>
+
+    </form>
+
+    <p id="achievement-status"></p>
+
+    <div id="achievements-list"></div>
+
+</section>
+
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
