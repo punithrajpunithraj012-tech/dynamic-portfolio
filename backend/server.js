@@ -1,4 +1,4 @@
-
+﻿
 const express = require("express");
 const cors = require("cors");
 const fs = require("fs");
@@ -7,13 +7,16 @@ const multer = require("multer");
 const crypto = require("crypto");
 require("dotenv").config();
 
+const uploadsDir = path.join(__dirname, "uploads");
+fs.mkdirSync(uploadsDir, { recursive: true });
+
 // =================================
 // PROFILE IMAGE UPLOAD CONFIGURATION
 // =================================
 
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, "uploads/");
+        cb(null, uploadsDir);
     },
     filename: function (req, file, cb) {
         const uniqueName = Date.now() + path.extname(file.originalname);
@@ -520,3 +523,4 @@ app.delete("/api/achievements/:index", (req, res) => {
 app.listen(PORT, () => {
     console.log(`Portfolio API running at http://localhost:${PORT}`);
 });
+
