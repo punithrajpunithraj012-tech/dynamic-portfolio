@@ -86,39 +86,7 @@ async function loadPublicProfile() {
 
         if (profileFrame && profile.profileImage) {
 
-            // Remove any previously misplaced photo
-            document.querySelectorAll(
-                ".hero-visual > .uploaded-profile-photo"
-            ).forEach(photo => photo.remove());
-
-            let profilePhoto = profileFrame.querySelector(
-                ".uploaded-profile-photo"
-            );
-
-            if (!profilePhoto) {
-                profilePhoto = document.createElement("img");
-                profilePhoto.className = "uploaded-profile-photo";
-                profilePhoto.alt = profile.name + " profile photo";
-                profileFrame.prepend(profilePhoto);
-            }
-
-            profilePhoto.src =
-                `${API_BASE_URL}${profile.profileImage}`;
-
-            profilePhoto.style.cssText = `
-                position: absolute;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                object-position: center;
-                z-index: 0;
-            `;
-
-            profileFrame.style.position = "relative";
-            profileFrame.style.overflow = "hidden";
-            profileFrame.style.isolation = "isolate";
+            
 
             // Keep frame text above the photo
             profileFrame.querySelectorAll(
