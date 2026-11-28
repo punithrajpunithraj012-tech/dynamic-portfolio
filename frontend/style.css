@@ -496,26 +496,128 @@ footer {
         padding: 80px 7%;
     }
 }
-.profile-image {
+.profile-frame {
+    min-height: 560px;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-    display: block;
-    border-radius: inherit;
-}
-.profile-image {
-    width: 100%;
-    height: 260px;
-    object-fit: cover;
-    object-position: center;
-    display: block;
+    padding: 0;
+    border: 1px solid rgba(212, 180, 119, 0.65);
+    background: #101510;
     position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.profile-frame::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(212, 180, 119, 0.35);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.profile-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to top,
+        rgba(5, 9, 6, 0.95),
+        rgba(5, 9, 6, 0.15) 48%,
+        transparent 75%
+    );
     z-index: 1;
+    pointer-events: none;
 }
 
 .frame-label,
 .profile-caption {
     position: relative;
     z-index: 1;
+}
+/* MOBILE HERO DESIGN FIX */
+@media (max-width: 768px) {
+
+    .floating-note {
+        position: relative !important;
+        bottom: auto !important;
+        right: auto !important;
+        width: 100%;
+        max-width: 100%;
+        margin: 24px auto 0;
+        box-sizing: border-box;
+        z-index: 2;
+    }
+
+}
+/* PREMIUM PROFILE CAPTION */
+.profile-caption {
+    position: relative;
+    z-index: 3;
+    padding: 35px;
+    color: #ffffff;
+}
+
+.profile-caption span {
+    color: #d4b477;
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 600;
+}
+
+.profile-caption h3 {
+    color: #ffffff;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    margin: 12px 0 5px;
+    font-weight: 600;
+}
+
+.profile-caption p {
+    color: rgba(255,255,255,0.75);
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.frame-label {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    z-index: 3;
+    color: #d4b477;
+    font-size: 10px;
+    letter-spacing: 3px;
+}
+/* FULL FRAME PROFILE IMAGE */
+.profile-frame > .profile-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: center 25%;
+    display: block;
+    z-index: 0;
+}
+
+/* Keep frame details above the image */
+.profile-frame::before {
+    z-index: 2;
+}
+
+.profile-frame::after {
+    z-index: 1;
+}
+
+.profile-frame .frame-label {
+    z-index: 3;
+}
+
+.profile-frame .profile-caption {
+    z-index: 3;
 }
